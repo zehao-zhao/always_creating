@@ -1,0 +1,33 @@
+name: Daily Builder Bot
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run daily builder
+        env:
+          BOT_MIN_COMMITS: "1"
+          BOT_MAX_COMMITS: "20"
+          BOT_IDENTITY: "github-actions-bot"
+        run: |
+          python bot/daily_builder.py --run-date "$(date +%F)"
+
+      - name: Push changes
+        run: |
+          git push
